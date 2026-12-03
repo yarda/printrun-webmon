@@ -105,11 +105,15 @@ function insert_status($host, $start_port, $delay, $status_cache)
           "$request\r\n";
         $status = array();
         $port = $start_port;
-        $stat = -1;
+        $detected = false;
         $f = fopen($status_cache . ".tmp", "w");
-        while ($port - $start_port < $printers_max && ($stat = query_pronterface($f, $host, $port, $reqheader)) != 0)
+        while ($port - $start_port < $printers_max)
+        {
+          if (query_pronterface($f, $host, $port, $reqheader) > 0)
+            $detected = true;
           $port++;
-        if ($port == $start_port)
+        }
+        if (!$detected)
           fprintf($f, "%s\n", "<div class='error'>Unable to connect to Pronterface, maybe it is not running.</div>");
         fclose($f);
         rename($status_cache . ".tmp", $status_cache);
